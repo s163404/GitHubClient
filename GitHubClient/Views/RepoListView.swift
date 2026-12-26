@@ -29,7 +29,7 @@ struct RepoListView: View {
                             action: {
                                 Task {
                                     // リトライボタンをタップしたときに再度リクエストを投げる
-                                    await store.loadRepos()
+                                    await store.send(.onRetryButtonTapped)
                                 }
                             }, label: {
                                 Text("Retry")
@@ -45,47 +45,12 @@ struct RepoListView: View {
             }
         }
         .task {
-            await store.loadRepos()
+            await store.send(.onAppear)
         }
     }
 }
 
-@Observable
-@MainActor
-class ReposStore {
-    private(set) var state: Stateful<[Repo]> = .loading
-    
-    func loadRepos() async {
-        state = .loading
-        
-        let url = URL(string: "https://api.github.com/orgs/mixigroup/repos")!
 
-        var urlRequest = URLRequest(url: url)
-        urlRequest.httpMethod = "GET"
-        urlRequest.allHTTPHeaderFields = [
-            "Accept": "application/vnd.github+json"
-        ]
-        // GitHub API のリクエスト数制限(60回/h)回避のためのキャッシュ設定 ※研修内容とは直接関係ありません
-        urlRequest.cachePolicy = .returnCacheDataElseLoad
-
-        do {
-            let (data, response) = try await URLSession.shared.data(for: urlRequest)
-            
-            guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
-                throw URLError(.badServerResponse)
-            }
-            
-            // デコード処理
-            let decoder = JSONDecoder()
-            decoder.keyDecodingStrategy = .convertFromSnakeCase
-            let repos = try decoder.decode([Repo].self, from: data)
-            state = .loaded(repos)
-        } catch {
-            print("error: \(error)")
-            state = .failed(error)
-        }
-    }
-}
 
 #Preview {
     RepoListView()
