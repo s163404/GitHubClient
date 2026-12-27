@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct RepoListView: View {
-    @State var store = ReposStore()
+    @State var store: ReposStore
     
     var body: some View {
         NavigationStack {
@@ -53,5 +53,21 @@ struct RepoListView: View {
 
 
 #Preview {
-    RepoListView()
+    RepoListView(
+        store: ReposStore(
+            apiClient: MockRepoAPIClient(
+                getRepos: { [.mock1, .mock2, .mock3, .mock4, .mock5] }
+            )
+        )
+    )
+}
+
+#Preview("Loading") {
+    RepoListView(
+        store: ReposStore(
+            apiClient: MockRepoAPIClient(
+                getRepos: { try await Task.never() }
+            )
+        )
+    )
 }

@@ -20,7 +20,7 @@ final class ReposStore {
     
     private let apiClient: any RepositoryHandling
     
-    init(apiClient: any RepositoryHandling = RepoAPIClient()) {
+    init(apiClient: any RepositoryHandling) {
         self.apiClient = apiClient
     }
 

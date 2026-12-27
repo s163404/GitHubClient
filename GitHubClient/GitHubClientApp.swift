@@ -11,7 +11,11 @@ import SwiftUI
 struct GitHubClientApp: App {
     var body: some Scene {
         WindowGroup {
-            RepoListView()
+            RepoListView(
+                store: ReposStore(
+                    apiClient: RepoAPIClient()
+                )
+            )
         }
     }
 }
